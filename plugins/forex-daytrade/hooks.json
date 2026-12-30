@@ -1,0 +1,17 @@
+{
+  "live-order-safety-gate": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": ".*execute_order.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./scripts/pre_order_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

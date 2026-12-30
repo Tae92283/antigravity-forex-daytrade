@@ -1,0 +1,150 @@
+# ==============================================================================
+# Antigravity Forex Daytrade Plugin — Configuration (XAUUSD Scalping Default)
+# Copy to config.yaml to customize.
+# ==============================================================================
+
+plugin:
+  data_dir: "data"
+  magic_number: 260841
+  comment_prefix: "AGY_SCALP"
+
+execution:
+  # Modes:
+  #   dry_run        -> Simulates orders without touching MT5 (safest initial mode)
+  #   manual_confirm -> Requires explicit user approval (PreToolUse force_ask + approval token)
+  #   auto_execute   -> Places order automatically when all 7 gates + AI news risk pass
+  mode: "dry_run"
+  approval_ttl_seconds: 300
+  slippage_points: 20
+
+mt5:
+  # direct | http_bridge | mock
+  adapter: "mock"
+  bridge_url: "http://127.0.0.1:8765"
+  # Primary trading symbols (canonical names). Broker suffixes are auto-detected.
+  symbols:
+    - "XAUUSD"
+  # Optional explicit overrides if auto-detect is ambiguous, e.g. XAUUSD: "GOLD.c"
+  symbol_overrides: {}
+  # Candidate suffixes/aliases tried automatically when resolving canonical symbols
+  symbol_aliases:
+    XAUUSD:
+      - "XAUUSD"
+      - "XAUUSDm"
+      - "XAUUSD.c"
+      - "XAUUSD.raw"
+      - "XAUUSD.pro"
+      - "XAUUSDmicro"
+      - "GOLD"
+      - "GOLDm"
+
+strategy:
+  # Multi-timeframe structure: M15 bias & key zones + M5/M1 entry confirmation
+  htf_timeframe: "M15"
+  ltf_timeframe: "M5"
+  micro_timeframe: "M1"
+  htf_bars: 160
+  ltf_bars: 120
+  micro_bars: 60
+  swing_lookback: 4
+  zone_atr_multiplier: 0.35
+  zone_proximity_atr: 0.90
+  retest_tolerance_atr: 0.45
+  min_wick_body_ratio: 1.6
+  sl_atr_buffer: 0.25
+  min_sl_points: 80       # e.g., $0.80 on 2-digit XAUUSD (point=0.01)
+  max_sl_points: 600      # e.g., $6.00 max scalp SL
+  tp1_r_multiple: 1.0
+  tp2_r_multiple: 2.0
+  min_rr_ratio: 1.5
+
+time_filter:
+  timezone: "Asia/Bangkok"  # UTC+7
+  # High-liquidity XAUUSD Scalping Killzones (HH:MM in configured timezone)
+  killzones:
+    - name: "London_Killzone"
+      start: "14:00"
+      end: "17:30"
+    - name: "NY_Overlap_Killzone"
+      start: "19:00"
+      end: "23:30"
+  rollover_blackout:
+    start: "03:00"
+    end: "06:00"
+  # Block new entries on Friday after this local time (prevents weekend gap)
+  friday_cutoff: "22:30"
+  allow_weekends: false
+
+news:
+  # Forex Factory free weekly JSON feed
+  calendar_url: "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+  currencies:
+    - "USD"
+  high_impact_blackout_before_min: 30
+  high_impact_blackout_after_min: 30
+  medium_impact_blackout_before_min: 15
+  medium_impact_blackout_after_min: 15
+  calendar_cache_seconds: 900
+  # Free RSS headlines for AI News Sentiment (filtered to max_headlines ONLY when setup triggers)
+  rss_feeds:
+    - "https://www.forexlive.com/feed/news"
+    - "https://www.fxstreet.com/rss/news"
+    - "https://www.kitco.com/rss/KitcoNews.xml"
+  headline_keywords:
+    - "gold"
+    - "xau"
+    - "fed"
+    - "powell"
+    - "fomc"
+    - "cpi"
+    - "nfp"
+    - "payroll"
+    - "inflation"
+    - "treasury"
+    - "yield"
+    - "dollar"
+    - "usd"
+    - "tariff"
+    - "war"
+    - "missile"
+    - "israel"
+    - "iran"
+    - "ukraine"
+    - "geopolit"
+    - "central bank"
+    - "rate cut"
+    - "rate hike"
+  headline_lookback_hours: 6
+  max_headlines: 5
+
+risk:
+  risk_per_trade_pct: 0.5        # 0.5%–1.0% recommended
+  max_daily_loss_pct: 2.5        # 2.0%–3.0% hard daily circuit breaker
+  max_consecutive_losses: 3      # Auto-lock after 3 consecutive losing trades
+  max_open_positions_per_symbol: 1
+  max_total_open_positions: 2
+  max_spread_points:
+    XAUUSD: 30                   # $0.30 max spread on 2-digit XAUUSD
+    DEFAULT: 25
+
+exit_management:
+  partial_tp_enabled: true
+  partial_tp_at_r: 1.0           # Close 50% at 1R
+  partial_close_fraction: 0.5
+  move_sl_to_be_after_partial: true
+  be_buffer_points: 5            # +$0.05 above/below entry to cover commission
+  pre_news_protect_minutes: 15   # Move to BE or close before USD Red Folder news
+  pre_news_action: "move_be_or_close"  # move_be_or_close | move_be_only | close_all
+
+alerts:
+  telegram_enabled: true
+  attach_chart_png: true
+  include_approve_buttons: true
+  dedup_window_minutes: 15
+
+guardian:
+  poll_interval_seconds: 3
+  telegram_poll_seconds: 2
+  # Optional zero-token local scanner inside Guardian (runs deterministic pipeline in Python with 0 LLM tokens)
+  local_auto_scan_enabled: false
+  local_scan_interval_seconds: 60

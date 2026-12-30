@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "forex-daytrade": {
+      "command": "python",
+      "args": ["-m", "forex_daytrade.mcp_server"],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}
